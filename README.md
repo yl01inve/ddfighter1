@@ -8,15 +8,29 @@
 - **https://yl01inve.github.io/ddfighter1/demo/**
 - 本機：`python3 -m http.server -d docs/demo 8000` 後開 http://localhost:8000/
 
+## 畫面
+
+| 標題畫面 | 選人畫面 |
+|---|---|
+| ![標題](docs/title.png) | ![選人](docs/select.png) |
+
+| 對戰（BILLY vs WILLIAMS） | 雙 CPU 對打（BILLY vs JIMMY） |
+|---|---|
+| ![對戰](docs/fight.png) | ![CPU 對戰](docs/cpu.png) |
+
+四張雙截龍街道場景（夜／夕陽／藍夜／暴風）：
+
+![關卡場景](docs/stages.png)
+
 ## 角色
 四名角色，全部是雙截龍一代 NES 版真實精靈（以 OAM + CHR + 調色盤還原）：
 
-| 角色 | 來源 | 顏色 |
+| 角色 | 來源 | 外觀 |
 |---|---|---|
-| BILLY | 玩家 Billy Lee | 藍 |
-| JIMMY | Billy 換色（雙截龍慣例） | 紅 |
-| WILLIAMS | 混混敵人精靈 | 紅 |
-| ROWPER | 混混敵人精靈 | 綠 |
+| BILLY | 玩家 Billy Lee | 棕髮＋藍褲 |
+| JIMMY | Billy 換色（雙截龍慣例） | 棕髮＋紅褲 |
+| WILLIAMS | 混混敵人精靈 | 藍髮＋藍褲 |
+| ROWPER | 混混敵人精靈 | 藍髮＋紅褲 |
 
 > 關底大型魔王（Abobo／Willy）在無敵化之前無法於原版關卡穩定取得，故未收錄；容量與抽取限制下採同型敵人換色。
 
