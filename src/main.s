@@ -458,11 +458,11 @@ cloth:                     ; A = cloth colour of fighter X
   bne :+
   lda #$14                 ; mirror match: second player in purple
 : rts
-bg_pals:                   ; one set per stage: HUD, sky, middle, ground
-  .byte $0F,$30,$16,$27, $0F,$07,$16,$37, $0F,$07,$16,$37, $0F,$07,$17,$27   ; HAYATO: sunset
-  .byte $0F,$30,$16,$27, $0F,$06,$16,$27, $0F,$07,$16,$37, $0F,$2D,$00,$10   ; SHIZUKA: maples
-  .byte $0F,$30,$16,$27, $0F,$09,$1A,$38, $0F,$09,$1A,$2A, $0F,$0B,$09,$19   ; KAGE: bamboo
-  .byte $0F,$30,$16,$27, $0F,$04,$13,$30, $0F,$04,$13,$30, $0F,$0C,$2D,$00   ; GOUKI: storm
+bg_pals:                   ; one set per stage: HUD/sky, building, lower, ground
+  .byte $0F,$0C,$01,$30, $0F,$00,$10,$30, $0F,$00,$10,$30, $0F,$00,$10,$30   ; BILLY: night street
+  .byte $0F,$07,$16,$27, $0F,$00,$10,$30, $0F,$00,$10,$30, $0F,$00,$10,$30   ; JIMMY: sunset
+  .byte $0F,$0C,$01,$30, $0F,$00,$10,$30, $0F,$00,$10,$30, $0F,$00,$10,$30   ; WILLIAMS: blue night
+  .byte $0F,$00,$0C,$30, $0F,$00,$10,$30, $0F,$00,$10,$30, $0F,$00,$10,$30   ; ROWPER: storm
 select_pals:               ; one per portrait: ink, cloth, skin, white
   .byte $0F,$12,$36,$30, $0F,$16,$36,$30, $0F,$1A,$36,$30, $0F,$00,$36,$30
 spr_pals:
@@ -3022,11 +3022,11 @@ messages:
   .byte " SELECT - EASY  "
   .byte " SELECT - NORMAL"
   .byte " SELECT - HARD  "
-  .byte "     ROUND 1    "
-  .byte "     ROUND 2    "
-  .byte "     ROUND 3    "
-  .byte "     ROUND 4    "
-  .byte "     ROUND 5    "
+  .byte "   MISSION 1   "
+  .byte "   MISSION 2   "
+  .byte "   MISSION 3   "
+  .byte "   MISSION 4   "
+  .byte "   MISSION 5   "
   .byte "     FIGHT !    "
   .byte "     K.O. !     "
   .byte "     TIME UP    "
