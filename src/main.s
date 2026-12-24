@@ -466,7 +466,7 @@ bg_pals:                   ; one set per stage: HUD/sky, building, lower, ground
 select_pals:               ; one per portrait: ink, cloth, skin, white
   .byte $0F,$12,$36,$30, $0F,$16,$36,$30, $0F,$1A,$36,$30, $0F,$00,$36,$30
 spr_pals:
-  .byte $0F,$0F,$37,$26   ; pal0: BILLY/JIMMY head - gold hair, skin
+  .byte $0F,$0F,$17,$26   ; pal0: BILLY/JIMMY head - brown hair, skin
   .byte $0F,$0F,$12,$26   ; pal1: blue pants, skin
   .byte $0F,$0F,$16,$26   ; pal2: red pants, skin
   .byte $0F,$0F,$12,$26   ; pal3: WILLIAMS/ROWPER head - blue hair, skin
@@ -3005,7 +3005,7 @@ mv_pose2:   .byte 0, 8, 0, 3, 3, 4, 6, 6, 8, 0
 
 ; characters:   BILLY JIMMY WILLIAMS ROWPER
 char_color:  .byte $12, $12, $16, $16         ; blue, blue, red, red (clothes)
-char_hair:   .byte $37, $12, $12, $37         ; head colour: gold, blue, blue, gold
+char_hair:   .byte $17, $12, $12, $17         ; head colour: brown, blue, blue, brown
 char_headpal: .byte 0, 0, 3, 3                ; sprite palette of each fighter's head
 char_speed:  .byte 9, 3, 5, 5                 ; quarter pixels per frame
 char_reach:  .byte 0, 0, 10, 2                ; signed (whip adds reach)
