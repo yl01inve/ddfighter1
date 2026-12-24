@@ -266,9 +266,9 @@ bodies = []
 for ch in range(4):
     for p in range(NPOSE):
         ms = []
-        for dx, dy, t in metasprite(ch, p):
+        for dx, dy, pb, t in metasprite(ch, p):
             i, a = spr.add(sum(t, []))
-            ms.append((dx, dy, i, a))
+            ms.append((dx, dy, i, a | pb))
         bodies.append(ms)
 heads_off = [(0, -128)] * NPOSE      # heads disabled: sprite already has a head
 head_tile = [0] * 16
@@ -277,7 +277,7 @@ head_attr = [0] * 16
 def dd_portrait(which):
     """56x56 bust portrait from the fighter's idle sprite (index remap for the portrait palette)."""
     w, h, grid = idle_grid(which)
-    remap = {0: 0, 1: 0, 2: 2, 3: 1}
+    remap = {0: 0, 1: 0, 2: 1, 3: 2}   # 1 outline->black, 2 hair/cloth->fighter colour, 3 skin
     scale = 56 / h
     nw = max(1, round(w * scale))
     im = Image.new('L', (w, h), 0)

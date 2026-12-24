@@ -28,11 +28,14 @@ SETS = [BILLY, BILLY, WILLIAMS, WILLIAMS]
 POSEMAP = [0, 1, 2, 1, 3, 2, 4, 0, 4, 0, 0, 3, 0, 0, 4, 4, 0]
 
 def metasprite(which, pose):
-    """Return list of (dx, dy, grid8x8) for character `which` at engine `pose`."""
+    """Return list of (dx, dy, palbit, grid8x8) for character `which` at engine `pose`.
+    Upper tiles (head/torso) use the 'hair' palette, lower tiles (legs) the 'cloth' palette."""
     w, h, grid = SETS[which][POSEMAP[pose]]
     out = []
     cx = w // 2
+    split = h * 0.55
     for ty in range(0, h, 8):
+        palbit = 0 if ty < split else 1
         for tx in range(0, w, 8):
             t = [[0]*8 for _ in range(8)]
             for y in range(8):
@@ -41,7 +44,7 @@ def metasprite(which, pose):
                     if sy < h and sx < w:
                         t[y][x] = grid[sy][sx]
             if any(any(r) for r in t):
-                out.append((tx - cx, ty - h, t))
+                out.append((tx - cx, ty - h, palbit, t))
     return out
 
 def idle_grid(which):

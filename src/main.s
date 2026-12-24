@@ -466,9 +466,9 @@ bg_pals:                   ; one set per stage: HUD/sky, building, lower, ground
 select_pals:               ; one per portrait: ink, cloth, skin, white
   .byte $0F,$12,$36,$30, $0F,$16,$36,$30, $0F,$1A,$36,$30, $0F,$00,$36,$30
 spr_pals:
-  .byte $0F,$0F,$37,$12, $0F,$0F,$37,$16   ; BILLY: outline/skin/blue, JIMMY: red
-  .byte $0F,$0F,$37,$1A, $0F,$16,$27,$30   ; ROWPER: green, effects: red/orange/white
-char_palette: .byte 0,1,1,2                ; fighter -> sprite palette
+  .byte $0F,$0F,$37,$26, $0F,$0F,$12,$26   ; BILLY head: gold hair, body: blue pants
+  .byte $0F,$0F,$12,$26, $0F,$0F,$16,$26   ; punk head: blue hair, body: red pants
+char_palette: .byte 0,2,2,0                ; fighter -> palette base (head=base, body=base+1)
 
 ; ------------------------------------------------------------ title
 goto_title:
@@ -2590,27 +2590,30 @@ queue_hud:
 : lda #$20
   jsr vpush
   ldx tmp+3
-  ; blinking cloth when the rage gauge is full
-  jsr cloth
+  ; rage-full blink: flash this fighter's head colour (sprite palette index 2 = bean*hair*)
+  ldy pchar,x
+  lda char_hair,y
   ldy prage,x
   cpy #MAXRAGE
-  bcc :+
+  bcc :++
   pha
   lda frame
   and #8
-  tay
-  pla
-  cpy #0
   beq :+
+  pla
   lda #$26
+  jmp :++
+: pla
 : sta msgbuf
   lda #1
   sta tmp
-  lda tmp+3
+  ldx tmp+3
+  ldy pchar,x
+  lda char_palette,y
   asl
   asl
   clc
-  adc #$13                 ; sprite palette index 3 = cloth (index 2 stays skin)
+  adc #$12
   tay
   lda #$3F
   jsr vpush
@@ -2999,7 +3002,8 @@ mv_pose2:   .byte 0, 8, 0, 3, 3, 4, 6, 6, 8, 0
             .byte 0, 8, 0, 3, 3, 4, 6, 6, 8, 0
 
 ; characters:   BILLY JIMMY WILLIAMS ROWPER
-char_color:  .byte $12, $16, $16, $1A         ; blue, red, red, green
+char_color:  .byte $12, $12, $16, $16         ; blue, blue, red, red (clothes)
+char_hair:   .byte $37, $12, $12, $37         ; head colour: gold, blue, blue, gold
 char_speed:  .byte 9, 3, 5, 5                 ; quarter pixels per frame
 char_reach:  .byte 0, 0, 10, 2                ; signed (whip adds reach)
 mv_dmg_adj:  .byte $FF, 8, 1, 3               ; signed
