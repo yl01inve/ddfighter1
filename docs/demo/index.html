@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DDFIGHTER1 — 雙截龍格鬥 FC 網頁模擬器</title>
+<style>
+body{margin:0;background:#111;color:#ddd;font:14px/1.6 system-ui,sans-serif;text-align:center}
+canvas{width:min(96vw,768px);aspect-ratio:256/240;image-rendering:pixelated;background:#000}
+button{font:inherit;margin:3px;padding:8px 14px;background:#333;color:#eee;border:1px solid #666;border-radius:6px;touch-action:none;user-select:none}
+#touch{display:none;justify-content:space-between;max-width:768px;margin:auto;padding:0 8px}@media(pointer:coarse){#touch{display:flex}}
+#touch button{width:56px;height:56px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(2,34px);gap:2px;justify-content:center;margin:auto}
+</style>
+<h2>DDFIGHTER 1 <small>雙截龍 對戰 — NROM / Mapper 0</small></h2>
+<div><button id="start">開始／暫停</button><button id="full">全螢幕</button><button id="snd">聲音：關</button></div>
+<canvas id="c" width="256" height="240"></canvas>
+<div id="touch">
+  <div><button data-k="up">↑</button><div class="grid"><button data-k="left">←</button><button data-k="right">→</button></div><button data-k="down">↓</button></div>
+  <div><button data-k="b">B</button><br><button data-k="a">A</button><br><button data-k="start">START</button></div>
+</div>
+<p>鍵盤：方向鍵＝移動，<b>K／空格＝A</b>，<b>J＝B</b>，Enter＝START，Shift＝Select　　支援手把　　<a href="ddfighter1.nes" style="color:#fc6">下載 .nes</a></p>
+<p>角色是自雙截龍一代（NES）ROM 直接抽出的真實點陣圖（Billy／Jimmy／混混 Williams／Rowper）。玩法沿用《斬魂 ZANKON》的格鬥系統：輕／重／下段／掃腿／投技／指令技與怒氣超必殺。</p>
+<p><small>Copyright © 2026 YuLiangSun　授權：<a href="https://github.com/yl01inve/ddfighter1/blob/main/LICENSE" style="color:#fc6">GPL-3.0</a>（須保留署名，見 NOTICE）　雙截龍為 Technōs Japan 之作品，本作為非官方致敬、角色圖僅供研究　模擬器核心 <a href="jsnes-LICENSE.txt" style="color:#fc6">jsnes（Apache-2.0）</a></small></p>
+<script src="jsnes.min.js"></script>
+<script>
+const ctx = document.getElementById('c').getContext('2d'), img = ctx.createImageData(256, 240), px = new Uint32Array(img.data.buffer);
+let audio = null, muted = true; const ring = new Float32Array(16384); let wr = 0, rd = 0;
+const nes = new jsnes.NES({
+  onFrame: f => { for (let i = 0; i < 61440; i++) px[i] = 0xff000000 | f[i]; },
+  onAudioSample: (l, r) => { if (audio) { ring[wr] = (l + r) / 2; wr = (wr + 1) & 16383; } },
+  sampleRate: 44100 });
+const B = { a: 0, b: 1, select: 2, start: 3, up: 4, down: 5, left: 6, right: 7 };
+const keys = { Enter: 'start', KeyJ: 'b', KeyK: 'a', Space: 'a', ShiftLeft: 'select', ShiftRight: 'select' };
+const set = (p, k, on) => on ? nes.buttonDown(p, B[k]) : nes.buttonUp(p, B[k]);
+for (const ev of ['keydown', 'keyup']) addEventListener(ev, e => { const k = keys[e.code]; if (k) { e.preventDefault(); set(1, k, ev === 'keydown'); } });
+for (const b of document.querySelectorAll('[data-k]')) {
+  b.onpointerdown = e => { b.releasePointerCapture?.(e.pointerId); set(1, b.dataset.k, true); };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = () => set(1, b.dataset.k, false);
+}
+const padState = [{}];
+function gamepads() {
+  [...(navigator.getGamepads?.() || [])].filter(Boolean).slice(0, 1).forEach((g, i) => {
+    const d = n => !!g.buttons[n]?.pressed;
+    const now = { a: d(1), b: d(0), select: d(8), start: d(9), up: d(12) || g.axes[1] < -.5, down: d(13) || g.axes[1] > .5, left: d(14) || g.axes[0] < -.5, right: d(15) || g.axes[0] > .5 };
+    for (const k in now) if (now[k] !== !!padState[i][k]) set(i + 1, k, now[k]);
+    padState[i] = now;
+  });
+}
+let rom = null, ready = false;
+function step(n) { for (let i = 0; i < n; i++) nes.frame(); }
+function tap(k) { set(1, k, true); step(4); set(1, k, false); step(4); }
+function ensureAudio() {
+  if (audio) return;
+  audio = new AudioContext({ sampleRate: 44100 });
+  const node = audio.createScriptProcessor(1024, 0, 1);
+  node.onaudioprocess = ev => { const o = ev.outputBuffer.getChannelData(0);
+    if (((wr - rd) & 16383) > 6000) rd = (wr - 2048) & 16383;
+    for (let i = 0; i < o.length; i++) { if (rd !== wr) { o[i] = ring[rd]; rd = (rd + 1) & 16383; } else o[i] = 0; } };
+  node.connect(audio.destination);
+  muted = false;
+  document.getElementById('snd').textContent = '聲音：開';
+}
+document.getElementById('start').onclick = e => { ensureAudio(); tap('start'); e.target.blur(); };
+document.getElementById('full').onclick = () => document.getElementById('c').requestFullscreen?.();
+document.getElementById('snd').onclick = e => {
+  ensureAudio(); muted = !muted; muted ? audio.suspend() : audio.resume();
+  e.target.textContent = '聲音：' + (muted ? '關' : '開'); e.target.blur();
+};
+let last = performance.now(), acc = 0; const FRAME = 1000 / 60.0988;
+function loop(t) {
+  acc = Math.min(acc + t - last, 100); last = t; gamepads();
+  while (acc >= FRAME) { if (ready) nes.frame(); acc -= FRAME; }
+  ctx.putImageData(img, 0, 0); requestAnimationFrame(loop);
+}
+fetch('ddfighter1.nes', { cache: 'no-cache' }).then(r => r.arrayBuffer()).then(buf => {
+  rom = Array.from(new Uint8Array(buf), c => String.fromCharCode(c)).join(''); nes.loadROM(rom); ready = true; requestAnimationFrame(loop);
+});
+</script></html>
