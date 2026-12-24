@@ -2610,7 +2610,7 @@ queue_hud:
   asl
   asl
   clc
-  adc #$12
+  adc #$13                 ; sprite palette index 3 = cloth (index 2 stays skin)
   tay
   lda #$3F
   jsr vpush
