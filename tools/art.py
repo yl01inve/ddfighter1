@@ -263,12 +263,14 @@ NPOSE = 17
 # Each fighter is a full-body Double Dragon sprite per pose (no separate head or weapon).
 # body index = char*17 + pose, so every fighter gets its own body table.
 bodies = []
+HEAD_PAL = [0, 0, 3, 3]          # BILLY, JIMMY share gold hair; WILLIAMS, ROWPER share blue hair
+BODY_PAL = [1, 2, 1, 2]          # blue pants for 0/2, red pants for 1/3
 for ch in range(4):
     for p in range(NPOSE):
         ms = []
-        for dx, dy, pb, t in metasprite(ch, p):
+        for dx, dy, region, t in metasprite(ch, p):
             i, a = spr.add(sum(t, []))
-            ms.append((dx, dy, i, a | pb))
+            ms.append((dx, dy, i, a | (HEAD_PAL[ch] if region == 0 else BODY_PAL[ch])))
         bodies.append(ms)
 heads_off = [(0, -128)] * NPOSE      # heads disabled: sprite already has a head
 head_tile = [0] * 16
